@@ -8,21 +8,34 @@ models:
       deduplication and current-state resolution happen in `int_orders_current`.
     columns:
       - name: event_id
+        description: CDC event identifier from Debezium (may repeat due to at-least-once delivery).
         data_tests:
           - not_null
+      - name: kafka_offset
+        description: Kafka partition offset of the CDC message (not strictly monotonic with LSN).
       - name: order_id
+        description: "{{ doc('order_id') }}"
         data_tests:
           - not_null
+      - name: customer_id
+        description: "{{ doc('customer_id') }}"
       - name: lsn
+        description: "{{ doc('lsn') }}"
         data_tests:
           - not_null
       - name: cdc_op
+        description: "{{ doc('cdc_op') }}"
         data_tests:
           - not_null
           - accepted_values:
               arguments:
                 values: ['r', 'c', 'u', 'd']
+      - name: source_ts
+        description: "{{ doc('source_ts') }}"
+      - name: ingested_at
+        description: "{{ doc('ingested_at') }}"
       - name: order_status
+        description: Order lifecycle status (`placed`, `shipped`, `completed`, `return_pending`, `returned`; NULL on deletes).
         data_tests:
           - accepted_values:
               arguments:
@@ -37,21 +50,38 @@ models:
       enabling downstream incremental models to evolve via `on_schema_change='append_new_columns'`.
     columns:
       - name: event_id
+        description: CDC event identifier from Debezium.
         data_tests:
           - not_null
+      - name: kafka_offset
+        description: Kafka partition offset of the CDC message.
       - name: payment_id
+        description: "{{ doc('payment_id') }}"
         data_tests:
           - not_null
+      - name: order_id
+        description: "{{ doc('order_id') }}"
       - name: lsn
+        description: "{{ doc('lsn') }}"
         data_tests:
           - not_null
       - name: cdc_op
+        description: "{{ doc('cdc_op') }}"
         data_tests:
           - not_null
           - accepted_values:
               arguments:
                 values: ['r', 'c', 'u', 'd']
+      - name: source_ts
+        description: "{{ doc('source_ts') }}"
+      - name: ingested_at
+        description: "{{ doc('ingested_at') }}"
+      - name: amount_cents
+        description: Raw payment amount in integer cents.
+      - name: amount_dollars
+        description: Payment amount converted to dollars (`DECIMAL(18, 2)`).
       - name: payment_status
+        description: Payment status (`pending`, `success`, `failed`; NULL on deletes).
         data_tests:
           - accepted_values:
               arguments:
@@ -59,6 +89,7 @@ models:
               config:
                 where: "cdc_op != 'd'"
       - name: payment_method
+        description: Payment method (`credit_card`, `bank_transfer`, `coupon`, `gift_card`, `apple_pay`).
         data_tests:
           - accepted_values:
               arguments:

@@ -8,15 +8,18 @@ models:
       soft-deleted orders as tombstones (`is_deleted = true`) so late updates cannot resurrect them.
     columns:
       - name: order_id
+        description: "{{ doc('order_id') }}"
         data_tests:
           - unique
           - not_null
       - name: customer_id
+        description: "{{ doc('customer_id') }}"
         data_tests:
           - not_null:
               config:
                 where: "not is_deleted"
       - name: order_status
+        description: Latest order lifecycle status (NULL for tombstoned hard-deleted orders).
         data_tests:
           - not_null:
               config:
@@ -27,17 +30,23 @@ models:
               config:
                 where: "not is_deleted"
       - name: created_at
+        description: UTC timestamp when the order was created (NULL for tombstoned deletes).
         data_tests:
           - not_null:
               config:
                 where: "not is_deleted"
       - name: is_deleted
+        description: "{{ doc('is_deleted') }}"
         data_tests:
           - not_null
+      - name: deleted_at
+        description: UTC timestamp (`source_ts`) of the delete event when `is_deleted = true`; NULL otherwise.
       - name: last_lsn
+        description: "{{ doc('lsn') }}"
         data_tests:
           - not_null
       - name: last_ingested_at
+        description: "{{ doc('ingested_at') }}"
         data_tests:
           - not_null
 
@@ -48,10 +57,12 @@ models:
       schema evolution (`payment_gateway` added in Batch 2) via `on_schema_change='append_new_columns'`.
     columns:
       - name: payment_id
+        description: "{{ doc('payment_id') }}"
         data_tests:
           - unique
           - not_null
       - name: order_id
+        description: "{{ doc('order_id') }}"
         data_tests:
           - not_null:
               config:
@@ -67,6 +78,7 @@ models:
                 # of failing the build; resolves to 0 warnings once Batch 2 lands.
                 severity: warn
       - name: payment_method
+        description: Payment method used for this payment attempt.
         data_tests:
           - not_null:
               config:
@@ -77,11 +89,15 @@ models:
               config:
                 where: "not is_deleted"
       - name: amount_cents
+        description: Payment amount in integer cents.
         data_tests:
           - not_null:
               config:
                 where: "not is_deleted"
+      - name: amount_dollars
+        description: Payment amount in dollars (`DECIMAL(18, 2)`).
       - name: payment_status
+        description: Latest payment status (`pending`, `success`, `failed`).
         data_tests:
           - not_null:
               config:
@@ -92,11 +108,14 @@ models:
               config:
                 where: "not is_deleted"
       - name: is_deleted
+        description: "{{ doc('is_deleted') }}"
         data_tests:
           - not_null
       - name: last_lsn
+        description: "{{ doc('lsn') }}"
         data_tests:
           - not_null
       - name: last_ingested_at
+        description: "{{ doc('ingested_at') }}"
         data_tests:
           - not_null

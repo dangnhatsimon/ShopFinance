@@ -14,6 +14,32 @@ services:
       - ./data:/app/data:ro
     command: ["python", "scripts/run_pipeline.py"]
 
+  # dbt Docs v2 & Interactive Lineage Graph (http://localhost:8580):
+  #   docker compose --profile docs up dbt-docs
+  dbt-docs:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles: ["docs"]
+    working_dir: /app
+    environment:
+      DBT_PROFILES_DIR: /app
+      # Compile against a scratch copy so dbt-docs can run side-by-side with duckdb-ui
+      DBT_DUCKDB_PATH: /tmp/jaffle_shop_docs.duckdb
+      DBT_PII_HASH_SALT: ${DBT_PII_HASH_SALT:-jaffle_shop_dev_salt_v1}
+    ports:
+      - "127.0.0.1:${DBT_DOCS_PORT:-8580}:8580"
+    volumes:
+      - .:/app
+      - ./data:/app/data:ro
+      - ./warehouse:/app/warehouse:ro
+    command:
+      [
+        "sh",
+        "-c",
+        "if [ -f /app/warehouse/jaffle_shop.duckdb ]; then cp /app/warehouse/jaffle_shop.duckdb /tmp/jaffle_shop_docs.duckdb; fi && dbt compile --profiles-dir . --target-path /tmp/dbt_docs_target --generate-info-schema --static-analysis strict && dbt docs generate --profiles-dir . --target-path /tmp/dbt_docs_target --no-compile && dbt docs serve --profiles-dir . --target-path /tmp/dbt_docs_target --host 0.0.0.0 --port 8580 --no-open",
+      ]
+
   # DuckDB Web UI (opens warehouse/jaffle_shop.duckdb read-only at http://localhost:4213):
   #   docker compose --profile ui up duckdb-ui
   duckdb-ui:

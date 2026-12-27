@@ -63,6 +63,9 @@ docker compose run --rm dbt python scripts/load_raw.py --batch 2
 docker compose run --rm dbt dbt build
 docker compose run --rm dbt python scripts/verify_incremental_parity.py
 
+# Optional: open dbt Docs v2 & interactive Lineage Graph at http://localhost:8580
+docker compose --profile docs up dbt-docs
+
 # Optional: open DuckDB Web UI at http://localhost:4213 (read-only)
 docker compose --profile ui up duckdb-ui
 
@@ -70,7 +73,10 @@ docker compose --profile ui up duckdb-ui
 docker compose --profile cli run --rm duckdb
 ```
 
-> You can also launch the DuckDB Web UI locally without Docker: `python scripts/start_duckdb_ui.py` (then open `http://localhost:4213`).
+> Locally (without Docker):
+> - **dbt Docs & Column-Level Lineage:** `dbt compile --profiles-dir . --generate-info-schema --static-analysis strict && dbt docs generate --profiles-dir . --no-compile && dbt docs serve --profiles-dir .` (opens `http://localhost:8580`)
+> - **DuckDB Web UI:** `python scripts/start_duckdb_ui.py` (then open `http://localhost:4213`)
+> - In Docker, `dbt-docs` (`:8580`) compiles against a scratch copy of the warehouse so you can run **dbt Docs and DuckDB UI (`:4213`) side-by-side** with no file-lock conflicts.
 
 > **Note on PII hashing salt:** By default, `dbt_project.yml` uses a dev fallback salt via `env_var('DBT_PII_HASH_SALT', 'jaffle_shop_dev_salt_v1')`. In production, inject a secret salt from KMS / Secrets Manager via `DBT_PII_HASH_SALT`.
 

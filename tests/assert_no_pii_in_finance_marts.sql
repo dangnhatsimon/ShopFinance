@@ -1,3 +1,9 @@
+{{
+    config(
+        static_analysis='off'
+    )
+}}
+
 /*
     PII Governance Audit Test
     -------------------------

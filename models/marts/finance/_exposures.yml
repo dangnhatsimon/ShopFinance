@@ -1,0 +1,32 @@
+version: 2
+
+exposures:
+  - name: finance_daily_revenue_dashboard
+    label: Finance Daily Revenue Dashboard
+    type: dashboard
+    maturity: high
+    description: >
+      Executive Finance reporting of recognized daily revenue and order counts by UTC order date
+      and payment method (excludes returned orders, deleted orders, failed/pending payments, and test accounts).
+    depends_on:
+      - ref('fct_daily_revenue')
+      - ref('fct_orders')
+      - ref('fct_payments')
+      - ref('dim_customers')
+    owner:
+      name: Finance Analytics Team
+      email: finance-analytics@jaffleshop.example
+
+  - name: finance_revenue_reconciliation
+    label: Finance App-DB Revenue Reconciliation
+    type: analysis
+    maturity: high
+    description: >
+      Reconciles warehouse daily revenue (`marts.fct_daily_revenue`) against Finance's direct
+      PostgreSQL app-DB extract (`reference.finance_daily_revenue`) to surface upstream CDC gaps.
+    depends_on:
+      - ref('fct_daily_revenue')
+      - ref('finance_daily_revenue')
+    owner:
+      name: Data Platform Team
+      email: data-platform@jaffleshop.example

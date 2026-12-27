@@ -12,22 +12,40 @@ models:
         access_tier: general_analytics
     columns:
       - name: customer_version_sk
+        description: Surrogate key (`dbt_scd_id`) uniquely identifying each historical customer version.
         data_tests:
           - unique
           - not_null
       - name: customer_id
+        description: "{{ doc('customer_id') }}"
         data_tests:
           - not_null
       - name: is_test
+        description: Flag indicating whether this customer is an internal test account (excluded from Finance revenue).
         data_tests:
           - not_null
+      - name: email_domain
+        description: Non-identifying domain portion of the customer email address (e.g., `mail.example`).
+      - name: email_masked
+        description: Masked email preview (e.g., `m***@mail.example`) safe for non-PII analytics.
+      - name: phone_masked
+        description: Masked phone preview showing only the last 3 digits.
       - name: email_hash
+        description: "{{ doc('email_hash') }}"
         data_tests:
           - not_null
+      - name: phone_hash
+        description: "{{ doc('phone_hash') }}"
+      - name: full_name_hash
+        description: Deterministic salted SHA-256 hash of full customer name.
       - name: valid_from
+        description: Business-time start of this SCD Type 2 version (derived from `updated_at`).
         data_tests:
           - not_null
+      - name: valid_to
+        description: Business-time end of this SCD Type 2 version (`NULL` for the current active version).
       - name: is_current
+        description: Boolean indicator (`true` when `valid_to is null`).
         data_tests:
           - not_null
 
@@ -42,13 +60,16 @@ models:
         access_tier: general_analytics
     columns:
       - name: customer_id
+        description: "{{ doc('customer_id') }}"
         data_tests:
           - unique
           - not_null
       - name: is_test
+        description: Flag indicating whether this customer is an internal test account.
         data_tests:
           - not_null
       - name: email_hash
+        description: "{{ doc('email_hash') }}"
         data_tests:
           - not_null
 
@@ -58,10 +79,12 @@ models:
       Includes customer test flags, orphan-customer indicators, and payment rollups.
     columns:
       - name: order_id
+        description: "{{ doc('order_id') }}"
         data_tests:
           - unique
           - not_null
       - name: customer_id
+        description: "{{ doc('customer_id') }}"
         data_tests:
           - not_null
           - relationships:
@@ -73,20 +96,30 @@ models:
                 # but absent from customers.csv, without blocking Finance reporting.
                 severity: warn
       - name: order_date
+        description: "{{ doc('order_date') }}"
         data_tests:
           - not_null
       - name: order_status
+        description: Current status of the active order.
         data_tests:
           - not_null
           - accepted_values:
               arguments:
                 values: ['placed', 'shipped', 'completed', 'return_pending', 'returned']
+      - name: has_known_customer
+        description: "`true` when `customer_id` matches a record in `dim_customers`; `false` for orphan IDs (900, 901, 902)."
       - name: is_test_customer
+        description: "`coalesce(dim_customers.is_test, false)`."
         data_tests:
           - not_null
       - name: is_revenue_eligible
+        description: "`true` when order is active, not `returned`, and not from a test customer."
         data_tests:
           - not_null
+      - name: total_payment_attempts
+        description: Total non-deleted payment records associated with this order (0 highlights upstream payment CDC gaps).
+      - name: successful_payment_amount_dollars
+        description: Total successful payment amount for this order in dollars (`DECIMAL(18, 2)`).
 
   - name: fct_payments
     description: >
@@ -94,28 +127,38 @@ models:
       deletion flag, test-customer flag, and `is_revenue_eligible`.
     columns:
       - name: payment_id
+        description: "{{ doc('payment_id') }}"
         data_tests:
           - unique
           - not_null
       - name: order_id
+        description: "{{ doc('order_id') }}"
         data_tests:
           - not_null
+      - name: order_date
+        description: "{{ doc('order_date') }}"
       - name: payment_method
+        description: Payment method (`credit_card`, `bank_transfer`, `coupon`, `gift_card`, `apple_pay`).
         data_tests:
           - not_null
           - accepted_values:
               arguments:
                 values: ['credit_card', 'bank_transfer', 'coupon', 'gift_card', 'apple_pay']
       - name: payment_status
+        description: Current payment status (`pending`, `success`, `failed`).
         data_tests:
           - not_null
           - accepted_values:
               arguments:
                 values: ['pending', 'success', 'failed']
       - name: amount_cents
+        description: Payment amount in integer cents.
         data_tests:
           - not_null
+      - name: amount_dollars
+        description: Payment amount in dollars (`DECIMAL(18, 2)`).
       - name: is_revenue_eligible
+        description: "{{ doc('is_revenue_eligible') }}"
         data_tests:
           - not_null
 
@@ -131,20 +174,25 @@ models:
               - payment_method
     columns:
       - name: order_date
+        description: "{{ doc('order_date') }}"
         data_tests:
           - not_null
       - name: payment_method
+        description: Payment method used for recognized payments.
         data_tests:
           - not_null
           - accepted_values:
               arguments:
                 values: ['credit_card', 'bank_transfer', 'coupon', 'gift_card', 'apple_pay']
       - name: order_count
+        description: Distinct count of revenue-eligible orders paid via this payment method on `order_date`.
         data_tests:
           - not_null
       - name: payment_count
+        description: Distinct count of successful revenue-eligible payments for this `(order_date, payment_method)`.
         data_tests:
           - not_null
       - name: amount
+        description: Sum of successful revenue-eligible payments in dollars (`DECIMAL(18, 2)`).
         data_tests:
           - not_null
