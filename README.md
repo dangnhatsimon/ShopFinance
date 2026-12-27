@@ -239,11 +239,3 @@ These did **not** cause differences against `finance_daily_revenue.csv` because 
 4. **Pre-migration null gateways in Batch 2:** 15 late-arriving Batch 2 payment events from Apr 12–13 have blank `gateway` values; normalized to `NULL` in `stg_cdc_payments`.
 
 ---
-
-## 5. What I Would Add Next With More Time
-
-1. **dbt Unit Tests (`unit_tests:`):** Deterministic SQL unit tests mocking out-of-order LSNs, tombstoned deletes followed by stale updates, overlapping Kafka offsets, split payments, and `gateway` schema evolution so CDC logic is tested independently of fixture CSVs.
-2. **CDC Observability & Automated Gap Detection:** Add an `ops` layer (`ops_cdc_health`) tracking hourly event volume ratios (`orders` vs `payments`), `ingested_at - source_ts` lag percentiles, and `source_ts` gap alerts (>15 min) plus `dbt source freshness` hooked to Slack/PagerDuty — this would have alerted on the Apr 13 outage within minutes rather than during Finance reconciliation.
-3. **Model Contracts & CI/CD:** Enforce `contract: {enforced: true}` on Finance marts, promote `assert_daily_revenue_matches_finance` to `severity: error` once Apr 13 is backfilled, and add GitHub Actions CI with `sqlfluff` linting + Slim CI (`dbt build --select state:modified+`).
-4. **Point-in-Time / As-Was Revenue Reporting:** Currently `fct_daily_revenue` reports *restated* current revenue (matching Finance's live app-DB query). For month-end close / auditability, adding SCD Type 2 history on `orders` and `payments` (or daily revenue snapshots) lets Finance compare "revenue as reported on Apr 13" vs "revenue restated after late returns".
-5. **Cloud Warehouse RBAC & Partitioned Incremental Marts:** Add dbt `grants:` / Snowflake masking policies / BigQuery policy tags on the `pii` schema, and evolve `fct_daily_revenue` to a partitioned incremental model (recomputing only `order_date`s affected by newly merged CDC rows) for multi-year scale.
