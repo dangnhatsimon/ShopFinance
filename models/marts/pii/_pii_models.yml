@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: dim_customers_pii
+    description: >
+      Restricted current-state customer dimension containing raw PII (name, email, phone).
+      Isolated in the `pii` schema for strict RBAC / GDPR right-to-be-forgotten isolation.
+    config:
+      meta:
+        contains_pii: true
+        access_tier: restricted
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+      - name: first_name
+        config:
+          meta:
+            pii: true
+      - name: last_name
+        config:
+          meta:
+            pii: true
+      - name: email
+        config:
+          meta:
+            pii: true
+      - name: phone
+        config:
+          meta:
+            pii: true
+
+  - name: dim_customers_pii_history
+    description: >
+      Restricted SCD Type 2 customer history containing raw PII across all historical versions.
+      Isolated in the `pii` schema.
+    config:
+      meta:
+        contains_pii: true
+        access_tier: restricted
+    columns:
+      - name: customer_version_sk
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null
+      - name: valid_from
+        data_tests:
+          - not_null
+      - name: is_current
+        data_tests:
+          - not_null

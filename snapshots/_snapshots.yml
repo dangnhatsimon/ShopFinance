@@ -1,0 +1,24 @@
+version: 2
+
+snapshots:
+  - name: snp_customers
+    description: >
+      SCD Type 2 history of the customers table captured from daily full exports.
+      Uses `strategy='timestamp'` on `updated_at` with `invalidate_hard_deletes=True`
+      so validity windows (`dbt_valid_from`, `dbt_valid_to`) reflect business change timestamps.
+      Stored in the restricted `pii` schema.
+    config:
+      meta:
+        contains_pii: true
+        access_tier: restricted
+    columns:
+      - name: dbt_scd_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null
+      - name: dbt_valid_from
+        data_tests:
+          - not_null

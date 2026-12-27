@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: >
+      Typed staging view over the daily full customer export.
+      Isolated in the `pii` schema because it contains raw customer PII.
+    config:
+      meta:
+        contains_pii: true
+        access_tier: restricted
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+      - name: first_name
+        config:
+          meta:
+            pii: true
+      - name: last_name
+        config:
+          meta:
+            pii: true
+      - name: email
+        config:
+          meta:
+            pii: true
+      - name: phone
+        config:
+          meta:
+            pii: true
+      - name: is_test
+        data_tests:
+          - not_null
+      - name: updated_at
+        data_tests:
+          - not_null

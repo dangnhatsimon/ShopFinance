@@ -1,0 +1,150 @@
+version: 2
+
+models:
+  - name: dim_customers_history
+    description: >
+      PII-safe SCD Type 2 customer history dimension for Finance and Analytics.
+      Tracks every historical customer state change via salted hashes and masked attributes
+      without exposing raw PII.
+    config:
+      meta:
+        contains_pii: false
+        access_tier: general_analytics
+    columns:
+      - name: customer_version_sk
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null
+      - name: is_test
+        data_tests:
+          - not_null
+      - name: email_hash
+        data_tests:
+          - not_null
+      - name: valid_from
+        data_tests:
+          - not_null
+      - name: is_current
+        data_tests:
+          - not_null
+
+  - name: dim_customers
+    description: >
+      PII-safe current-state customer dimension for Finance and Analytics.
+      Exposes only non-identifying attributes (is_test, email_domain), masked strings,
+      and deterministic salted SHA-256 hashes. Raw PII lives in `pii.dim_customers_pii`.
+    config:
+      meta:
+        contains_pii: false
+        access_tier: general_analytics
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+      - name: is_test
+        data_tests:
+          - not_null
+      - name: email_hash
+        data_tests:
+          - not_null
+
+  - name: fct_orders
+    description: >
+      Finance-ready current-state active orders (excludes hard-deleted orders).
+      Includes customer test flags, orphan-customer indicators, and payment rollups.
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+              config:
+                # Warns on known orphan user_ids (900, 901, 902) present in source orders
+                # but absent from customers.csv, without blocking Finance reporting.
+                severity: warn
+      - name: order_date
+        data_tests:
+          - not_null
+      - name: order_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['placed', 'shipped', 'completed', 'return_pending', 'returned']
+      - name: is_test_customer
+        data_tests:
+          - not_null
+      - name: is_revenue_eligible
+        data_tests:
+          - not_null
+
+  - name: fct_payments
+    description: >
+      Finance-ready current-state payments enriched with order status, UTC order date,
+      deletion flag, test-customer flag, and `is_revenue_eligible`.
+    columns:
+      - name: payment_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        data_tests:
+          - not_null
+      - name: payment_method
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['credit_card', 'bank_transfer', 'coupon', 'gift_card', 'apple_pay']
+      - name: payment_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['pending', 'success', 'failed']
+      - name: amount_cents
+        data_tests:
+          - not_null
+      - name: is_revenue_eligible
+        data_tests:
+          - not_null
+
+  - name: fct_daily_revenue
+    description: >
+      Daily Finance revenue mart grouped by UTC order date and payment method.
+      Excludes non-success payments, returned orders, deleted orders, and test customers.
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - order_date
+              - payment_method
+    columns:
+      - name: order_date
+        data_tests:
+          - not_null
+      - name: payment_method
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['credit_card', 'bank_transfer', 'coupon', 'gift_card', 'apple_pay']
+      - name: order_count
+        data_tests:
+          - not_null
+      - name: payment_count
+        data_tests:
+          - not_null
+      - name: amount
+        data_tests:
+          - not_null

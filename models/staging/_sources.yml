@@ -1,0 +1,110 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      Raw landing tables populated from Jaffle Shop's PostgreSQL database.
+      Orders and payments arrive via Debezium -> Kafka CDC (append-only);
+      customers arrives as a daily full export (full replace).
+    schema: raw
+    tables:
+      - name: cdc_orders
+        description: Raw CDC event log for the `orders` table (all columns loaded as VARCHAR).
+        columns:
+          - name: event_id
+            description: Unique identifier of the CDC event (may repeat due to at-least-once delivery).
+            data_tests:
+              - not_null
+          - name: kafka_offset
+            description: Kafka partition offset of the event (not strictly monotonic with LSN).
+            data_tests:
+              - not_null
+          - name: op
+            description: "Debezium operation type: r (snapshot), c (insert), u (update), d (delete)."
+            data_tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: ['r', 'c', 'u', 'd']
+          - name: lsn
+            description: PostgreSQL Log Sequence Number (authoritative change ordering key).
+            data_tests:
+              - not_null
+          - name: source_ts
+            description: UTC timestamp when the change occurred in PostgreSQL.
+            data_tests:
+              - not_null
+          - name: ingested_at
+            description: UTC timestamp when the event landed in the warehouse.
+            data_tests:
+              - not_null
+          - name: id
+            description: Primary key of the order in PostgreSQL.
+            data_tests:
+              - not_null
+
+      - name: cdc_payments
+        description: >
+          Raw CDC event log for the `payments` table (all columns loaded as VARCHAR).
+          Schema evolves in Batch 2 with the addition of the `gateway` column.
+        columns:
+          - name: event_id
+            data_tests:
+              - not_null
+          - name: kafka_offset
+            data_tests:
+              - not_null
+          - name: op
+            data_tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: ['r', 'c', 'u', 'd']
+          - name: lsn
+            data_tests:
+              - not_null
+          - name: source_ts
+            data_tests:
+              - not_null
+          - name: ingested_at
+            data_tests:
+              - not_null
+          - name: id
+            data_tests:
+              - not_null
+
+      - name: customers
+        description: >
+          Daily full export of the `customers` table. Contains raw PII (first_name, last_name, email, phone).
+          Each daily load replaces the previous snapshot.
+        config:
+          meta:
+            contains_pii: true
+            access_tier: restricted
+        columns:
+          - name: id
+            data_tests:
+              - unique
+              - not_null
+          - name: first_name
+            config:
+              meta:
+                pii: true
+          - name: last_name
+            config:
+              meta:
+                pii: true
+          - name: email
+            config:
+              meta:
+                pii: true
+          - name: phone
+            config:
+              meta:
+                pii: true
+          - name: is_test
+            data_tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: ['true', 'false']

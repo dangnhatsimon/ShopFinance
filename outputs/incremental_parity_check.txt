@@ -1,0 +1,11 @@
+Step 1: Snapshotting incremental model outputs into temporary schema `parity_inc` ...
+Step 2: Running `dbt build --full-refresh --exclude resource_type:snapshot` ...
+
+Step 3: Comparing Incremental vs Full-Refresh outputs (exact schema + row parity):
+  [PASS] intermediate.int_orders_current      | rows: inc=3,055 vs full=3,055 | cols_match=True | diff=(+0, -0)
+  [PASS] intermediate.int_payments_current    | rows: inc=3,633 vs full=3,633 | cols_match=True | diff=(+0, -0)
+  [PASS] marts.fct_orders                     | rows: inc=3,042 vs full=3,042 | cols_match=True | diff=(+0, -0)
+  [PASS] marts.fct_payments                   | rows: inc=3,633 vs full=3,633 | cols_match=True | diff=(+0, -0)
+  [PASS] marts.fct_daily_revenue              | rows: inc=120 vs full=120 | cols_match=True | diff=(+0, -0)
+
+ALL 5 MODELS MATCH 100% (EXACT SCHEMA + ROW-FOR-ROW PARITY).

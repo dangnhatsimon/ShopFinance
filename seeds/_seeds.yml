@@ -1,0 +1,26 @@
+version: 2
+
+seeds:
+  - name: finance_daily_revenue
+    description: >
+      Finance's ground-truth daily revenue report pulled directly from the PostgreSQL
+      app database for orders created 2018-04-10 to 2018-04-16. Used for reconciliation testing.
+    config:
+      column_types:
+        order_date: date
+        payment_method: varchar
+        order_count: bigint
+        amount: decimal(18, 2)
+    columns:
+      - name: order_date
+        data_tests:
+          - not_null
+      - name: payment_method
+        data_tests:
+          - not_null
+      - name: order_count
+        data_tests:
+          - not_null
+      - name: amount
+        data_tests:
+          - not_null

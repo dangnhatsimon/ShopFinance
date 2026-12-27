@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# dbt artifacts & DuckDB warehouse
+.user.yml
+target/
+dbt_packages/
+logs/
+warehouse/
+*.duckdb
+*.duckdb.wal
+
+# OS & IDE
+.DS_Store
+.idea/
+.vscode/
+Thumbs.db
+dbt_internal_packages/

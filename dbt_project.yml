@@ -1,0 +1,65 @@
+name: 'jaffle_shop_finance'
+version: '1.0.0'
+config-version: 2
+
+profile: 'jaffle_shop_finance'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  # In production, inject a secret salt from KMS / Secrets Manager via DBT_PII_HASH_SALT.
+  pii_hash_salt: "{{ env_var('DBT_PII_HASH_SALT', 'jaffle_shop_dev_salt_v1') }}"
+
+models:
+  jaffle_shop_finance:
+    staging:
+      +materialized: view
+      +schema: staging
+      +tags: ['staging']
+      pii:
+        +schema: pii
+        +tags: ['staging', 'pii']
+        +meta:
+          contains_pii: true
+          access_tier: restricted
+    intermediate:
+      +materialized: incremental
+      +schema: intermediate
+      +tags: ['intermediate', 'cdc']
+    marts:
+      finance:
+        +materialized: table
+        +schema: marts
+        +tags: ['marts', 'finance']
+        +meta:
+          contains_pii: false
+          access_tier: general_analytics
+      pii:
+        +materialized: table
+        +schema: pii
+        +tags: ['marts', 'pii']
+        +meta:
+          contains_pii: true
+          access_tier: restricted
+
+snapshots:
+  jaffle_shop_finance:
+    +target_schema: pii
+    +tags: ['pii', 'scd2']
+    +meta:
+      contains_pii: true
+      access_tier: restricted
+
+seeds:
+  jaffle_shop_finance:
+    +schema: reference
+    +tags: ['reference', 'finance']

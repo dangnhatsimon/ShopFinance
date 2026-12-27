@@ -1,0 +1,243 @@
+       dbt 2.0.20
+   Loading profiles.yml
+   Started downloading referenced relations (1 items)
+  Finished [  0.14s] downloading referenced relations (1 items)
+   Started downloading schemas (1 items)
+  Finished [  0.03s] downloading schemas (1 items)
+    Passed test  source_not_null_raw_cdc_payments_lsn [6 of 129 in 0.28s]
+    Passed test  source_not_null_raw_cdc_payments_op [5 of 129 in 0.28s]
+    Passed test  source_not_null_raw_cdc_orders_op [12 of 129 in 0.28s]
+    Passed test  source_not_null_raw_customers_is_test [2 of 129 in 0.09s]
+    Passed test  source_not_null_raw_cdc_payments_kafka_offset [7 of 129 in 0.09s]
+    Passed test  source_not_null_raw_cdc_payments_id [9 of 129 in 0.09s]
+    Passed test  source_not_null_raw_cdc_orders_id [16 of 129 in 0.09s]
+    Passed test  source_not_null_raw_cdc_orders_lsn [13 of 129 in 0.09s]
+    Passed test  source_unique_raw_customers_id [1 of 129 in 0.11s]
+    Passed test  source_not_null_raw_cdc_orders_event_id [17 of 129 in 0.11s]
+    Passed test  source_accepted_values_raw_cdc_payments_op__r__c__u__d [19 of 129 in 0.11s]
+ Succeeded seed  reference.finance_daily_revenue (table) [21 of 129 in 0.32s]
+    Passed test  source_accepted_values_raw_customers_is_test__true__false [18 of 129 in 0.10s]
+    Passed test  source_not_null_raw_cdc_payments_source_ts [4 of 129 in 0.10s]
+    Passed test  source_accepted_values_raw_cdc_orders_op__r__c__u__d [20 of 129 in 0.10s]
+    Passed test  source_not_null_raw_cdc_payments_event_id [10 of 129 in 0.11s]
+    Passed test  source_not_null_raw_cdc_payments_ingested_at [8 of 129 in 0.11s]
+    Passed test  source_not_null_raw_customers_id [3 of 129 in 0.11s]
+    Passed test  source_not_null_raw_cdc_orders_ingested_at [15 of 129 in 0.11s]
+    Passed test  source_not_null_raw_cdc_orders_kafka_offset [14 of 129 in 0.11s]
+    Passed test  source_not_null_raw_cdc_orders_source_ts [11 of 129 in 0.11s]
+    Passed test  not_null_finance_daily_revenue_payment_method [25 of 129 in 0.10s]
+ Succeeded model pii.stg_customers (view) [24 of 129 in 0.22s]
+    Passed test  not_null_finance_daily_revenue_order_count [26 of 129 in 0.15s]
+ Succeeded model staging.stg_cdc_payments (view) [22 of 129 in 0.25s]
+    Passed test  not_null_finance_daily_revenue_order_date [27 of 129 in 0.10s]
+ Succeeded model staging.stg_cdc_orders (view) [23 of 129 in 0.24s]
+    Passed test  not_null_finance_daily_revenue_amount [28 of 129 in 0.08s]
+    Passed test  not_null_stg_customers_is_test [32 of 129 in 0.07s]
+    Passed test  not_null_stg_customers_updated_at [31 of 129 in 0.07s]
+    Passed test  unique_stg_customers_customer_id [30 of 129 in 0.07s]
+    Passed test  not_null_stg_customers_customer_id [33 of 129 in 0.08s]
+    Passed test  accepted_values_stg_cdc_payments_payment_method__credit_card__bank_transfer__coupon__gift_card__apple_pay [39 of 129 in 0.05s]
+    Passed test  not_null_stg_cdc_payments_payment_id [34 of 129 in 0.06s]
+    Passed test  not_null_stg_cdc_payments_event_id [37 of 129 in 0.06s]
+    Passed test  accepted_values_stg_cdc_payments_payment_status__pending__success__failed [35 of 129 in 0.06s]
+    Passed test  not_null_stg_cdc_payments_lsn [40 of 129 in 0.06s]
+    Passed test  not_null_stg_cdc_payments_cdc_op [38 of 129 in 0.07s]
+    Passed test  not_null_stg_cdc_orders_lsn [43 of 129 in 0.07s]
+    Passed test  accepted_values_stg_cdc_payments_cdc_op__r__c__u__d [41 of 129 in 0.07s]
+    Passed test  not_null_stg_cdc_orders_event_id [44 of 129 in 0.07s]
+    Passed test  not_null_stg_cdc_orders_order_id [42 of 129 in 0.07s]
+    Passed test  accepted_values_stg_cdc_orders_cdc_op__r__c__u__d [47 of 129 in 0.07s]
+    Passed test  not_null_stg_cdc_orders_cdc_op [45 of 129 in 0.07s]
+    Passed test  accepted_values_stg_cdc_orders_order_status__placed__shipped__completed__return_pending__returned [46 of 129 in 0.07s]
+ Succeeded model intermediate.int_orders_current (incremental) [48 of 129 in 0.12s]
+ Succeeded model intermediate.int_payments_current (incremental) [36 of 129 in 0.16s]
+ Succeeded snapshot pii.snp_customers (snapshot) [29 of 129 in 0.24s]
+    Passed test  not_null_int_orders_current_order_id [50 of 129 in 0.13s]
+    Passed test  not_null_int_orders_current_customer_id [49 of 129 in 0.13s]
+    Passed test  not_null_int_orders_current_created_at [51 of 129 in 0.13s]
+    Passed test  not_null_int_orders_current_last_ingested_at [53 of 129 in 0.09s]
+    Passed test  not_null_int_orders_current_order_status [52 of 129 in 0.09s]
+    Passed test  accepted_values_int_orders_current_order_status__placed__shipped__completed__return_pending__returned [54 of 129 in 0.09s]
+    Passed test  not_null_int_orders_current_is_deleted [55 of 129 in 0.10s]
+    Passed test  unique_int_orders_current_order_id [56 of 129 in 0.10s]
+    Passed test  not_null_int_orders_current_last_lsn [57 of 129 in 0.10s]
+    Passed test  not_null_int_payments_current_amount_cents [59 of 129 in 0.10s]
+    Passed test  unique_int_payments_current_payment_id [58 of 129 in 0.10s]
+    Passed test  not_null_int_payments_current_payment_status [61 of 129 in 0.10s]
+    Passed test  not_null_int_payments_current_payment_method [62 of 129 in 0.10s]
+    Passed test  not_null_int_payments_current_payment_id [63 of 129 in 0.10s]
+    Passed test  not_null_int_payments_current_last_lsn [65 of 129 in 0.10s]
+    Warned test  relationships_int_payments_current_order_id__order_id__ref_int_orders_current_ (models/intermediate/_int_models.yml:59:13) [60 of 129 in 0.11s]
+    Passed test  not_null_int_payments_current_is_deleted [68 of 129 in 0.10s]
+    Passed test  not_null_int_payments_current_order_id [64 of 129 in 0.11s]
+    Passed test  accepted_values_int_payments_current_payment_status__pending__success__failed [66 of 129 in 0.10s]
+    Passed test  accepted_values_int_payments_current_payment_method__credit_card__bank_transfer__coupon__gift_card__apple_pay [69 of 129 in 0.10s]
+    Passed test  not_null_snp_customers_dbt_scd_id [72 of 129 in 0.07s]
+    Passed test  not_null_int_payments_current_last_ingested_at [67 of 129 in 0.11s]
+    Passed test  not_null_snp_customers_customer_id [73 of 129 in 0.07s]
+    Passed test  unique_snp_customers_dbt_scd_id [70 of 129 in 0.07s]
+    Passed test  not_null_snp_customers_dbt_valid_from [71 of 129 in 0.08s]
+ Succeeded model pii.dim_customers_pii_history (table) [74 of 129 in 0.16s]
+ Succeeded model pii.dim_customers_pii (table) [75 of 129 in 0.19s]
+ Succeeded model marts.dim_customers_history (table) [76 of 129 in 0.26s]
+    Passed test  not_null_dim_customers_pii_history_customer_id [79 of 129 in 0.06s]
+    Passed test  not_null_dim_customers_pii_history_customer_version_sk [78 of 129 in 0.07s]
+    Passed test  not_null_dim_customers_pii_history_is_current [77 of 129 in 0.07s]
+    Passed test  not_null_dim_customers_pii_history_valid_from [80 of 129 in 0.07s]
+    Passed test  unique_dim_customers_pii_history_customer_version_sk [81 of 129 in 0.07s]
+    Passed test  unique_dim_customers_pii_customer_id [83 of 129 in 0.05s]
+    Passed test  not_null_dim_customers_history_customer_id [85 of 129 in 0.04s]
+    Passed test  not_null_dim_customers_pii_customer_id [82 of 129 in 0.07s]
+    Passed test  not_null_dim_customers_history_valid_from [84 of 129 in 0.04s]
+    Passed test  not_null_dim_customers_history_is_current [89 of 129 in 0.04s]
+    Passed test  assert_customer_scd2_integrity [86 of 129 in 0.04s]
+    Passed test  unique_dim_customers_history_customer_version_sk [87 of 129 in 0.04s]
+    Passed test  not_null_dim_customers_history_customer_version_sk [92 of 129 in 0.05s]
+    Passed test  not_null_dim_customers_history_is_test [90 of 129 in 0.05s]
+    Passed test  not_null_dim_customers_history_email_hash [91 of 129 in 0.05s]
+ Succeeded model marts.dim_customers (table) [88 of 129 in 0.11s]
+    Passed test  not_null_dim_customers_customer_id [93 of 129 in 0.02s]
+    Passed test  not_null_dim_customers_is_test [94 of 129 in 0.02s]
+    Passed test  not_null_dim_customers_email_hash [96 of 129 in 0.03s]
+    Passed test  unique_dim_customers_customer_id [95 of 129 in 0.03s]
+ Succeeded model marts.fct_payments (table) [97 of 129 in 0.27s]
+ Succeeded model marts.fct_orders (table) [98 of 129 in 0.28s]
+    Passed test  not_null_fct_payments_payment_method [100 of 129 in 0.06s]
+    Passed test  accepted_values_fct_payments_payment_status__pending__success__failed [101 of 129 in 0.07s]
+    Passed test  not_null_fct_payments_payment_id [103 of 129 in 0.08s]
+    Passed test  accepted_values_fct_payments_payment_method__credit_card__bank_transfer__coupon__gift_card__apple_pay [102 of 129 in 0.07s]
+    Passed test  not_null_fct_payments_order_id [104 of 129 in 0.08s]
+    Passed test  not_null_fct_payments_amount_cents [105 of 129 in 0.18s]
+    Passed test  not_null_fct_payments_is_revenue_eligible [109 of 129 in 0.18s]
+    Passed test  unique_fct_payments_payment_id [107 of 129 in 0.18s]
+    Passed test  not_null_fct_payments_payment_status [108 of 129 in 0.10s]
+    Passed test  not_null_fct_orders_is_revenue_eligible [112 of 129 in 0.10s]
+    Warned test  dbt_test__audit.assert_positive_payment_amounts (tests/assert_positive_payment_amounts.sql) [99 of 129 in 0.19s]
+    Passed test  not_null_fct_orders_order_date [111 of 129 in 0.10s]
+    Passed test  not_null_fct_orders_is_test_customer [113 of 129 in 0.10s]
+    Passed test  not_null_fct_orders_order_status [116 of 129 in 0.11s]
+    Passed test  unique_fct_orders_order_id [114 of 129 in 0.11s]
+    Warned test  relationships_fct_orders_customer_id__customer_id__ref_dim_customers_ (models/marts/finance/_finance_models.yml:67:13) [110 of 129 in 0.10s]
+    Passed test  not_null_fct_orders_order_id [117 of 129 in 0.14s]
+    Passed test  not_null_fct_orders_customer_id [119 of 129 in 0.14s]
+    Passed test  accepted_values_fct_orders_order_status__placed__shipped__completed__return_pending__returned [118 of 129 in 0.14s]
+    Warned test  dbt_test__audit.assert_no_active_orders_missing_payments (tests/assert_no_active_orders_missing_payments.sql) [115 of 129 in 0.14s]
+ Succeeded model marts.fct_daily_revenue (table) [106 of 129 in 0.16s]
+    Passed test  not_null_fct_daily_revenue_payment_method [122 of 129 in 0.02s]
+    Passed test  not_null_fct_daily_revenue_order_date [124 of 129 in 0.02s]
+    Passed test  accepted_values_fct_daily_revenue_payment_method__credit_card__bank_transfer__coupon__gift_card__apple_pay [128 of 129 in 0.03s]
+    Passed test  not_null_fct_daily_revenue_payment_count [120 of 129 in 0.03s]
+    Passed test  assert_daily_revenue_reconciles_to_payments [121 of 129 in 0.03s]
+    Passed test  assert_no_pii_in_finance_marts [127 of 129 in 0.03s]
+    Passed test  not_null_fct_daily_revenue_amount [126 of 129 in 0.03s]
+    Passed test  not_null_fct_daily_revenue_order_count [125 of 129 in 0.03s]
+    Passed test  unique_combination_of_columns_fct_daily_revenue_order_date__payment_method [129 of 129 in 0.03s]
+    Warned test  dbt_test__audit.assert_daily_revenue_matches_finance (tests/assert_daily_revenue_matches_finance.sql) [123 of 129 in 0.09s]
+
+==================== Execution Summary =====================
+Finished 'build' with 5 warnings for target 'dev' [10.0s]
+Processed: 12 models | 115 tests | 1 snapshot | 1 seed
+Summary: 129 total | 124 success | 5 warn
+
+================ WAREHOUSE SUMMARY AFTER BATCH 1 ================
+
+--- Table Row Counts ---
++-----------------------------------+-----------+
+| table                             | row_count |
++-----------------------------------+-----------+
+| raw.cdc_orders                    | 3,861     |
+| raw.cdc_payments                  | 3,948     |
+| raw.customers                     | 500       |
+| intermediate.int_orders_current   | 1,774     |
+| intermediate.int_payments_current | 2,073     |
+| pii.snp_customers                 | 500       |
+| pii.dim_customers_pii             | 500       |
+| marts.dim_customers               | 500       |
+| marts.dim_customers_history       | 500       |
+| marts.fct_orders                  | 1,765     |
+| marts.fct_payments                | 2,073     |
+| marts.fct_daily_revenue           | 105       |
++-----------------------------------+-----------+
+
+--- intermediate.int_payments_current Columns ---
++------------------+--------------------------+
+| column_name      | data_type                |
++------------------+--------------------------+
+| payment_id       | BIGINT                   |
+| order_id         | BIGINT                   |
+| payment_method   | VARCHAR                  |
+| amount_cents     | BIGINT                   |
+| amount_dollars   | DECIMAL(18,2)            |
+| payment_status   | VARCHAR                  |
+| created_at       | TIMESTAMP WITH TIME ZONE |
+| updated_at       | TIMESTAMP WITH TIME ZONE |
+| is_deleted       | BOOLEAN                  |
+| deleted_at       | TIMESTAMP WITH TIME ZONE |
+| last_cdc_op      | VARCHAR                  |
+| last_lsn         | BIGINT                   |
+| last_event_id    | VARCHAR                  |
+| last_source_ts   | TIMESTAMP WITH TIME ZONE |
+| last_ingested_at | TIMESTAMP WITH TIME ZONE |
++------------------+--------------------------+
+
+Tombstoned soft-deleted orders in int_orders_current: 9
+Customers with historical SCD2 versions in dim_customers_history: 0
+
+--- marts.fct_daily_revenue (2018-04-10 to 2018-04-16) ---
++------------+----------------+-------------+---------------+----------+
+| order_date | payment_method | order_count | payment_count | amount   |
++------------+----------------+-------------+---------------+----------+
+| 2018-04-10 | bank_transfer  | 76          | 76            | 2365.00  |
+| 2018-04-10 | coupon         | 57          | 57            | 955.00   |
+| 2018-04-10 | credit_card    | 299         | 299           | 9903.00  |
+| 2018-04-10 | gift_card      | 45          | 45            | 1373.00  |
+| 2018-04-11 | bank_transfer  | 62          | 62            | 1886.00  |
+| 2018-04-11 | coupon         | 55          | 55            | 941.00   |
+| 2018-04-11 | credit_card    | 312         | 312           | 10373.00 |
+| 2018-04-11 | gift_card      | 47          | 47            | 1325.00  |
+| 2018-04-12 | bank_transfer  | 61          | 61            | 1810.00  |
+| 2018-04-12 | coupon         | 55          | 55            | 736.00   |
+| 2018-04-12 | credit_card    | 295         | 295           | 9604.00  |
+| 2018-04-12 | gift_card      | 46          | 46            | 1614.00  |
+| 2018-04-13 | bank_transfer  | 44          | 44            | 1534.00  |
+| 2018-04-13 | coupon         | 48          | 48            | 808.00   |
+| 2018-04-13 | credit_card    | 250         | 250           | 8249.00  |
+| 2018-04-13 | gift_card      | 30          | 30            | 1059.00  |
++------------+----------------+-------------+---------------+----------+
+
+--- Reconciliation Diffs vs finance_daily_revenue.csv (31 differing rows) ---
++------------+----------------+-----------+------------+------------+-----------+------------+----------+
+| order_date | payment_method | wh_orders | fin_orders | order_diff | wh_amount | fin_amount | amt_diff |
++------------+----------------+-----------+------------+------------+-----------+------------+----------+
+| 2018-04-10 | bank_transfer  | 76        | 73         | 3          | 2365.00   | 2293.00    | 72.00    |
+| 2018-04-10 | coupon         | 57        | 52         | 5          | 955.00    | 850.00     | 105.00   |
+| 2018-04-10 | credit_card    | 299       | 287        | 12         | 9903.00   | 9567.00    | 336.00   |
+| 2018-04-10 | gift_card      | 45        | 41         | 4          | 1373.00   | 1218.00    | 155.00   |
+| 2018-04-11 | bank_transfer  | 62        | 60         | 2          | 1886.00   | 1820.00    | 66.00    |
+| 2018-04-11 | coupon         | 55        | 54         | 1          | 941.00    | 913.00     | 28.00    |
+| 2018-04-11 | credit_card    | 312       | 296        | 16         | 10373.00  | 9826.00    | 547.00   |
+| 2018-04-11 | gift_card      | 47        | 45         | 2          | 1325.00   | 1273.00    | 52.00    |
+| 2018-04-12 | bank_transfer  | 61        | 54         | 7          | 1810.00   | 1591.00    | 219.00   |
+| 2018-04-12 | coupon         | 55        | 53         | 2          | 736.00    | 708.00     | 28.00    |
+| 2018-04-12 | credit_card    | 295       | 280        | 15         | 9604.00   | 9020.00    | 584.00   |
+| 2018-04-12 | gift_card      | 46        | 47         | -1         | 1614.00   | 1638.00    | -24.00   |
+| 2018-04-13 | bank_transfer  | 44        | 52         | -8         | 1534.00   | 1592.00    | -58.00   |
+| 2018-04-13 | coupon         | 48        | 57         | -9         | 808.00    | 944.00     | -136.00  |
+| 2018-04-13 | credit_card    | 250       | 279        | -29        | 8249.00   | 9086.00    | -837.00  |
+| 2018-04-13 | gift_card      | 30        | 40         | -10        | 1059.00   | 1324.00    | -265.00  |
+| 2018-04-14 | apple_pay      | 0         | 68         | -68        | 0.00      | 2317.00    | -2317.00 |
+| 2018-04-14 | bank_transfer  | 0         | 67         | -67        | 0.00      | 1950.00    | -1950.00 |
+| 2018-04-14 | coupon         | 0         | 64         | -64        | 0.00      | 971.00     | -971.00  |
+| 2018-04-14 | credit_card    | 0         | 214        | -214       | 0.00      | 7259.00    | -7259.00 |
+| 2018-04-14 | gift_card      | 0         | 49         | -49        | 0.00      | 1696.00    | -1696.00 |
+| 2018-04-15 | apple_pay      | 0         | 89         | -89        | 0.00      | 2838.00    | -2838.00 |
+| 2018-04-15 | bank_transfer  | 0         | 49         | -49        | 0.00      | 1741.00    | -1741.00 |
+| 2018-04-15 | coupon         | 0         | 47         | -47        | 0.00      | 689.00     | -689.00  |
+| 2018-04-15 | credit_card    | 0         | 203        | -203       | 0.00      | 6919.00    | -6919.00 |
+| 2018-04-15 | gift_card      | 0         | 35         | -35        | 0.00      | 1155.00    | -1155.00 |
+| 2018-04-16 | apple_pay      | 0         | 63         | -63        | 0.00      | 1982.00    | -1982.00 |
+| 2018-04-16 | bank_transfer  | 0         | 75         | -75        | 0.00      | 2737.00    | -2737.00 |
+| 2018-04-16 | coupon         | 0         | 56         | -56        | 0.00      | 857.00     | -857.00  |
+| 2018-04-16 | credit_card    | 0         | 219        | -219       | 0.00      | 7326.00    | -7326.00 |
+| 2018-04-16 | gift_card      | 0         | 40         | -40        | 0.00      | 1215.00    | -1215.00 |
++------------+----------------+-----------+------------+------------+-----------+------------+----------+

@@ -1,0 +1,55 @@
+services:
+  dbt:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /app
+    environment:
+      DBT_PROFILES_DIR: /app
+      DBT_DUCKDB_PATH: /app/warehouse/jaffle_shop.duckdb
+      DBT_PII_HASH_SALT: ${DBT_PII_HASH_SALT:-jaffle_shop_dev_salt_v1}
+    volumes:
+      - .:/app
+      # Protect raw CSV fixtures from accidental writes
+      - ./data:/app/data:ro
+    command: ["python", "scripts/run_pipeline.py"]
+
+  # DuckDB Web UI (opens warehouse/jaffle_shop.duckdb read-only at http://localhost:4213):
+  #   docker compose --profile ui up duckdb-ui
+  duckdb-ui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles: ["ui"]
+    working_dir: /app
+    ports:
+      # Bind only to host loopback for safety; forwards to container TCP proxy (4214 -> 4213)
+      - "127.0.0.1:${DUCKDB_UI_PORT:-4213}:4214"
+    volumes:
+      - .:/app
+      - ./warehouse:/app/warehouse:ro
+    command:
+      [
+        "python",
+        "scripts/start_duckdb_ui.py",
+        "--db-path",
+        "/app/warehouse/jaffle_shop.duckdb",
+        "--ui-port",
+        "${DUCKDB_UI_PORT:-4213}",
+        "--listen-host",
+        "0.0.0.0",
+        "--listen-port",
+        "4214",
+      ]
+
+  # Optional interactive DuckDB CLI to inspect the generated warehouse:
+  #   docker compose --profile cli run --rm duckdb
+  duckdb:
+    image: duckdb/duckdb:1.5.6
+    profiles: ["cli"]
+    working_dir: /app
+    volumes:
+      - ./warehouse:/app/warehouse
+    command: ["/app/warehouse/jaffle_shop.duckdb"]
+    stdin_open: true
+    tty: true

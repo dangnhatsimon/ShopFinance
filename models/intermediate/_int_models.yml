@@ -1,0 +1,102 @@
+version: 2
+
+models:
+  - name: int_orders_current
+    description: >
+      Incremental current-state table for `orders` (1 row per `order_id`).
+      Resolves CDC duplicates and out-of-order arrivals via PostgreSQL LSN and retains
+      soft-deleted orders as tombstones (`is_deleted = true`) so late updates cannot resurrect them.
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null:
+              config:
+                where: "not is_deleted"
+      - name: order_status
+        data_tests:
+          - not_null:
+              config:
+                where: "not is_deleted"
+          - accepted_values:
+              arguments:
+                values: ['placed', 'shipped', 'completed', 'return_pending', 'returned']
+              config:
+                where: "not is_deleted"
+      - name: created_at
+        data_tests:
+          - not_null:
+              config:
+                where: "not is_deleted"
+      - name: is_deleted
+        data_tests:
+          - not_null
+      - name: last_lsn
+        data_tests:
+          - not_null
+      - name: last_ingested_at
+        data_tests:
+          - not_null
+
+  - name: int_payments_current
+    description: >
+      Incremental current-state table for `payments` (1 row per `payment_id`).
+      Resolves CDC duplicates and out-of-order arrivals via PostgreSQL LSN and handles
+      schema evolution (`payment_gateway` added in Batch 2) via `on_schema_change='append_new_columns'`.
+    columns:
+      - name: payment_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        data_tests:
+          - not_null:
+              config:
+                where: "not is_deleted"
+          - relationships:
+              arguments:
+                to: ref('int_orders_current')
+                field: order_id
+              config:
+                where: "not is_deleted"
+                # Transient cross-topic CDC lag: a payment event can land in Batch 1
+                # before its parent order event arrives (late in Batch 2). Warn instead
+                # of failing the build; resolves to 0 warnings once Batch 2 lands.
+                severity: warn
+      - name: payment_method
+        data_tests:
+          - not_null:
+              config:
+                where: "not is_deleted"
+          - accepted_values:
+              arguments:
+                values: ['credit_card', 'bank_transfer', 'coupon', 'gift_card', 'apple_pay']
+              config:
+                where: "not is_deleted"
+      - name: amount_cents
+        data_tests:
+          - not_null:
+              config:
+                where: "not is_deleted"
+      - name: payment_status
+        data_tests:
+          - not_null:
+              config:
+                where: "not is_deleted"
+          - accepted_values:
+              arguments:
+                values: ['pending', 'success', 'failed']
+              config:
+                where: "not is_deleted"
+      - name: is_deleted
+        data_tests:
+          - not_null
+      - name: last_lsn
+        data_tests:
+          - not_null
+      - name: last_ingested_at
+        data_tests:
+          - not_null

@@ -1,0 +1,67 @@
+version: 2
+
+models:
+  - name: stg_cdc_orders
+    description: >
+      Typed, cleaned 1:1 staging view over raw order CDC events.
+      Preserves all raw events including duplicates, out-of-order arrivals, and deletes;
+      deduplication and current-state resolution happen in `int_orders_current`.
+    columns:
+      - name: event_id
+        data_tests:
+          - not_null
+      - name: order_id
+        data_tests:
+          - not_null
+      - name: lsn
+        data_tests:
+          - not_null
+      - name: cdc_op
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['r', 'c', 'u', 'd']
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['placed', 'shipped', 'completed', 'return_pending', 'returned']
+              config:
+                where: "cdc_op != 'd'"
+
+  - name: stg_cdc_payments
+    description: >
+      Typed, cleaned 1:1 staging view over raw payment CDC events.
+      Dynamically projects `payment_gateway` once the upstream `gateway` column appears (Batch 2),
+      enabling downstream incremental models to evolve via `on_schema_change='append_new_columns'`.
+    columns:
+      - name: event_id
+        data_tests:
+          - not_null
+      - name: payment_id
+        data_tests:
+          - not_null
+      - name: lsn
+        data_tests:
+          - not_null
+      - name: cdc_op
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['r', 'c', 'u', 'd']
+      - name: payment_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['pending', 'success', 'failed']
+              config:
+                where: "cdc_op != 'd'"
+      - name: payment_method
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['credit_card', 'bank_transfer', 'coupon', 'gift_card', 'apple_pay']
+              config:
+                where: "cdc_op != 'd'"
